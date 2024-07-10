@@ -23,7 +23,7 @@ export default function FilteredNewsPage({ params }) {
 
   if (selectedYear && selectedMonth) {
     news = getNewsForYearAndMonth(selectedYear, selectedMonth);
-    links = []
+    links = [];
   }
 
   let newsContent = <p>No news found for the selected period.</p>;
@@ -32,25 +32,33 @@ export default function FilteredNewsPage({ params }) {
     newsContent = <NewsList news={news} />;
   }
 
-  return (
-    <>
-      <header id="archive-header">
-        <nav>
-          <ul>
-            {links.map((link) => {
-              const href = selectedYear
-                ? `/archive/${selectedYear}/${link}`
-                : `/archive/${link}`;
-              return (
-                <li key={link}>
-                  <Link href={href}>{link}</Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-      </header>
-      {newsContent}
-    </>
-  );
+  if (
+    (selectedYear && !getAvailableNewsYears().includes(+selectedYear)) ||
+    (selectedMonth &&
+      !getAvailableNewsMonths(selectedYear).includes(+selectedMonth))
+  ) {
+    throw new Error('Invalid filter.')
+  }
+
+    return (
+      <>
+        <header id="archive-header">
+          <nav>
+            <ul>
+              {links.map((link) => {
+                const href = selectedYear
+                  ? `/archive/${selectedYear}/${link}`
+                  : `/archive/${link}`;
+                return (
+                  <li key={link}>
+                    <Link href={href}>{link}</Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+        </header>
+        {newsContent}
+      </>
+    );
 }
